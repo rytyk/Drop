@@ -2,6 +2,7 @@ package com.codecat.drop.lwjgl3;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 import org.lwjgl.glfw.GLFW;
 import com.codecat.drop.Main;
@@ -9,6 +10,7 @@ import com.codecat.drop.Main;
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
     public static void main(String[] args) {
+        Sprite bucketSprite;
         if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
 
         if (UIUtils.isLinux){
