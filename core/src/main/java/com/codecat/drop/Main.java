@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -26,6 +27,8 @@ public class Main implements ApplicationListener {
     FitViewport viewport;
     Sprite bucketSprite;
     Vector2 touchPos;
+    Array<Sprite> dropSprites;
+    float dropTimer; //затримка
 
     @Override
     public void create() {
@@ -41,6 +44,8 @@ public class Main implements ApplicationListener {
         bucketSprite = new Sprite(bucketTexture);
         bucketSprite.setSize(1, 1);
         touchPos = new Vector2();
+        dropSprites = new Array<>();
+
     }
 
     @Override
@@ -74,11 +79,42 @@ public class Main implements ApplicationListener {
         }
     }
 
-    private void logic() {
+    private void createDropLet(){
+        //розмір
+        float dropWidth = 1;
+        float dropHeight = 1;
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
 
-        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth));
+        Sprite dropSprite = new Sprite(dropTexture);
+
+        dropSprite.setSize(dropHeight,dropWidth);
+        dropSprite.setX(0);
+        dropSprite.setX(MathUtils.random(0, worldWidth-dropWidth));
+        dropSprite.setY(worldHeight);
+
+        dropSprites.add(dropSprite);
+    }
+
+    private void logic() {
+
+        float worldWidth = viewport.getWorldWidth();
+        float worldHeight = viewport.getWorldHeight();
+
+        float bucketWidth = bucketSprite.getWidth();
+        float bucketHeight = bucketSprite.getHeight();
+
+        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth - bucketWidth));
+        float delta = Gdx.graphics.getDeltaTime();
+        for (Sprite dropSprite : dropSprites){
+            dropSprite.translateY(-2f*delta);
+        }
+
+        dropTimer += delta;
+        if (dropTimer > 1f) {
+            dropTimer = 0;
+            createDropLet();
+        }
     }
 
 
@@ -93,6 +129,10 @@ public class Main implements ApplicationListener {
 
             spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight);
             bucketSprite.draw(spriteBatch);
+
+        for (Sprite dropSprites : dropSprites){
+            dropSprites.draw(spriteBatch);
+        }
 
             spriteBatch.end();
     }
