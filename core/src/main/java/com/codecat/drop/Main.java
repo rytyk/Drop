@@ -7,9 +7,11 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -29,6 +31,10 @@ public class Main implements ApplicationListener {
     Vector2 touchPos;
     Array<Sprite> dropSprites;
     float dropTimer; //затримка
+    Rectangle bucketRectangle;
+    Rectangle dropRectangle;
+    int score = 0;
+    BitmapFont font;
 
     @Override
     public void create() {
@@ -45,7 +51,12 @@ public class Main implements ApplicationListener {
         bucketSprite.setSize(1, 1);
         touchPos = new Vector2();
         dropSprites = new Array<>();
-
+        bucketRectangle = new Rectangle();
+        dropRectangle = new Rectangle();
+        score = 0;
+        font = new BitmapFont();
+        font.setUseIntegerPositions(false);
+        font.getData().setScale(0.05f);
     }
 
     @Override
@@ -105,9 +116,25 @@ public class Main implements ApplicationListener {
         float bucketHeight = bucketSprite.getHeight();
 
         bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth - bucketWidth));
+
         float delta = Gdx.graphics.getDeltaTime();
-        for (Sprite dropSprite : dropSprites){
-            dropSprite.translateY(-2f*delta);
+
+        bucketRectangle.set(bucketSprite.getX(), bucketSprite.getY(), bucketWidth, bucketHeight);
+
+        for (int i = dropSprites.size - 1; i >= 0; i--) {
+            Sprite dropSprite = dropSprites.get(i);
+            float dropWidth = dropSprite.getWidth();
+            float dropHeight = dropSprite.getHeight();
+
+            dropSprite.translateY(-2f * delta);
+            dropRectangle.set(dropSprite.getX(), dropSprite.getY(), dropWidth, dropHeight);
+
+            if (dropSprite.getY() < -dropHeight) dropSprites.removeIndex(i);
+            else if (bucketRectangle.overlaps(dropRectangle)) {
+                dropSprites.removeIndex(i);
+                score += 1;
+                dropSound.play();
+            }
         }
 
         dropTimer += delta;
@@ -116,7 +143,6 @@ public class Main implements ApplicationListener {
             createDropLet();
         }
     }
-
 
     public void draw() {
             ScreenUtils.clear(Color.BLACK);
@@ -130,12 +156,16 @@ public class Main implements ApplicationListener {
             spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight);
             bucketSprite.draw(spriteBatch);
 
-        for (Sprite dropSprites : dropSprites){
-            dropSprites.draw(spriteBatch);
-        }
+            for (Sprite dropSprites : dropSprites){
+                dropSprites.draw(spriteBatch);
+            }
+
+            font.draw(spriteBatch,"Score: " + score, 4,4);
 
             spriteBatch.end();
     }
+
+
 
     @Override
     public void pause() {
