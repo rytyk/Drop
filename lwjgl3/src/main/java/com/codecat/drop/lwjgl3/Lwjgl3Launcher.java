@@ -35,7 +35,7 @@ public class Lwjgl3Launcher {
         configuration.setTitle("Drop");
         configuration.useVsync(true);
         configuration.setForegroundFPS(Lwjgl3ApplicationConfiguration.getDisplayMode().refreshRate + 1);
-        configuration.setWindowedMode(800, 500); // this line changes the size of the window, ну по факту
+        configuration.setWindowedMode(1200, 600); // this line changes the size of the window, ну по факту
         configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
 
         return configuration;

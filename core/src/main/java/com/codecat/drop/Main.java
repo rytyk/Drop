@@ -28,10 +28,12 @@ public class Main implements ApplicationListener {
     SpriteBatch spriteBatch;
     FitViewport viewport;
     Sprite bucketSprite;
+    Sprite bucketSprite2;
     Vector2 touchPos;
     Array<Sprite> dropSprites;
     float dropTimer; //затримка
-    Rectangle bucketRectangle;
+    Rectangle manRectangle;
+    Rectangle manRectangle2;
     Rectangle dropRectangle;
     int score = 0;
     BitmapFont font;
@@ -40,18 +42,21 @@ public class Main implements ApplicationListener {
     public void create() {
         //текстури, газява і хрумки
         backgroundTexture = new Texture("background.png");
-        bucketTexture = new Texture("bucket.png");
-        dropTexture = new Texture("drop.png");
+        bucketTexture = new Texture("man.png");
+        dropTexture = new Texture("snizhka.png");
         //звуки
-        dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3"));
-        music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3"));
+        dropSound = Gdx.audio.newSound(Gdx.files.internal("hurt.mp3"));
+        music = Gdx.audio.newMusic(Gdx.files.internal("musika.mp3"));
         spriteBatch = new SpriteBatch();
-        viewport = new FitViewport(8,5);
+        viewport = new FitViewport(12,6);
         bucketSprite = new Sprite(bucketTexture);
         bucketSprite.setSize(1, 1);
+        bucketSprite2 = new Sprite(bucketTexture);
+        bucketSprite2.setSize(1,1);
         touchPos = new Vector2();
         dropSprites = new Array<>();
-        bucketRectangle = new Rectangle();
+        manRectangle2 = new Rectangle();
+        manRectangle = new Rectangle();
         dropRectangle = new Rectangle();
         score = 0;
         font = new BitmapFont();
@@ -72,6 +77,8 @@ public class Main implements ApplicationListener {
     }
 
     public void input() {
+        float worldWidth = viewport.getWorldWidth();
+        float worldHeight = viewport.getWorldHeight();
         float speed = 4f;
         float delta = Gdx.graphics.getDeltaTime();
 
@@ -82,11 +89,28 @@ public class Main implements ApplicationListener {
             bucketSprite.translateX(-speed * delta);
         }
 
-        if (Gdx.input.isTouched()) {
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+            bucketSprite2.translateX(speed * delta);
+        } else if (Gdx.input.isKeyPressed(Input.Keys.A)) {
+            bucketSprite2.translateX(-speed * delta);
+        }
+
+        if (Gdx.input.isTouched(0)) {
             //пальца без сальси пж
-            touchPos.set(Gdx.input.getX(), Gdx.input.getY());
+            touchPos.set(Gdx.input.getX(0), Gdx.input.getY(0));
             viewport.unproject(touchPos);
-            bucketSprite.setCenterX(touchPos.x);
+            if (touchPos.x <= worldWidth / 2) {
+                bucketSprite.setCenterX(touchPos.x);
+            }
+        }
+        if (Gdx.input.isTouched(1)) {
+            //пальца без сальси пж
+            touchPos.set(Gdx.input.getX(1), Gdx.input.getY(1));
+            viewport.unproject(touchPos);
+            if (touchPos.x >= worldWidth / 2) {
+
+                bucketSprite2.setCenterX(touchPos.x);
+            }
         }
     }
 
@@ -108,18 +132,21 @@ public class Main implements ApplicationListener {
     }
 
     private void logic() {
-
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
 
         float bucketWidth = bucketSprite.getWidth();
         float bucketHeight = bucketSprite.getHeight();
 
+        float bucketWidth2 = bucketSprite2.getWidth();
+        float bucketHeight2 = bucketSprite2.getHeight();
+
         bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth - bucketWidth));
+        bucketSprite2.setX(MathUtils.clamp(bucketSprite2.getX(),worldWidth/2,worldWidth - bucketWidth2));
 
         float delta = Gdx.graphics.getDeltaTime();
 
-        bucketRectangle.set(bucketSprite.getX(), bucketSprite.getY(), bucketWidth, bucketHeight);
+        manRectangle.set(bucketSprite.getX(), bucketSprite.getY(), bucketWidth, bucketHeight);
 
         for (int i = dropSprites.size - 1; i >= 0; i--) {
             Sprite dropSprite = dropSprites.get(i);
@@ -130,10 +157,11 @@ public class Main implements ApplicationListener {
             dropRectangle.set(dropSprite.getX(), dropSprite.getY(), dropWidth, dropHeight);
 
             if (dropSprite.getY() < -dropHeight) dropSprites.removeIndex(i);
-            else if (bucketRectangle.overlaps(dropRectangle)) {
+            else if (manRectangle.overlaps(dropRectangle)) {
                 dropSprites.removeIndex(i);
                 score += 1;
                 dropSound.play();
+                music.play();
             }
         }
 
@@ -155,6 +183,7 @@ public class Main implements ApplicationListener {
 
             spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight);
             bucketSprite.draw(spriteBatch);
+            bucketSprite2.draw(spriteBatch);
 
             for (Sprite dropSprites : dropSprites){
                 dropSprites.draw(spriteBatch);
