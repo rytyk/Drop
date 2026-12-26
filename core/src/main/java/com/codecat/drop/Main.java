@@ -36,7 +36,12 @@ public class Main implements ApplicationListener {
     Rectangle manRectangle2;
     Rectangle dropRectangle;
     int score = 0;
+    int score2 = 0;
     BitmapFont font;
+    BitmapFont font2;
+    int dropCount;
+    float dropX;
+    float dropY;
 
     @Override
     public void create() {
@@ -61,7 +66,11 @@ public class Main implements ApplicationListener {
         score = 0;
         font = new BitmapFont();
         font.setUseIntegerPositions(false);
-        font.getData().setScale(0.05f);
+        font.getData().setScale(0.02f);
+        score2 = 0;
+        font2 = new BitmapFont();
+        font2.setUseIntegerPositions(false);
+        font2.getData().setScale(0.02f);
     }
 
     @Override
@@ -125,10 +134,11 @@ public class Main implements ApplicationListener {
 
         dropSprite.setSize(dropHeight,dropWidth);
         dropSprite.setX(0);
-        dropSprite.setX(MathUtils.random(0, worldWidth-dropWidth));
+        dropSprite.setX(MathUtils.random(0, worldWidth/2 - dropWidth));
         dropSprite.setY(worldHeight);
 
         dropSprites.add(dropSprite);
+        dropSprite = new Sprite(dropTexture);
     }
 
     private void logic() {
@@ -141,12 +151,13 @@ public class Main implements ApplicationListener {
         float bucketWidth2 = bucketSprite2.getWidth();
         float bucketHeight2 = bucketSprite2.getHeight();
 
-        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth - bucketWidth));
+        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth/2 - bucketWidth));
         bucketSprite2.setX(MathUtils.clamp(bucketSprite2.getX(),worldWidth/2,worldWidth - bucketWidth2));
 
         float delta = Gdx.graphics.getDeltaTime();
 
         manRectangle.set(bucketSprite.getX(), bucketSprite.getY(), bucketWidth, bucketHeight);
+        manRectangle2.set(bucketSprite2.getX(), bucketSprite2.getY(), bucketWidth2, bucketHeight2);
 
         for (int i = dropSprites.size - 1; i >= 0; i--) {
             Sprite dropSprite = dropSprites.get(i);
@@ -189,8 +200,8 @@ public class Main implements ApplicationListener {
                 dropSprites.draw(spriteBatch);
             }
 
-            font.draw(spriteBatch,"Score: " + score, 4,4);
-
+            font.draw(spriteBatch,"Score: " + score, 0,worldHeight);
+        font.draw(spriteBatch,"Score: " + score, 4,worldHeight);
             spriteBatch.end();
     }
 
